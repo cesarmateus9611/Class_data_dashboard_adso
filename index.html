@@ -1,0 +1,984 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Class Data Dashboard | ADSO English Conversation Workshop</title>
+  <style>
+    :root {
+      --bg-dark: #0B1120;
+      --bg-card: #1E293B;
+      --bg-card-hover: #263349;
+      --border: #334155;
+      --sena-green: #39A900;
+      --sena-green-glow: rgba(57, 169, 0, 0.25);
+      --accent-blue: #38BDF8;
+      --accent-purple: #A855F7;
+      --accent-amber: #F59E0B;
+      --accent-rose: #F43F5E;
+      --text-main: #F8FAFC;
+      --text-muted: #94A3B8;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: 'Segoe UI', system-ui, -apple-system, Roboto, sans-serif;
+      background: radial-gradient(circle at top right, #172554 0%, var(--bg-dark) 55%);
+      color: var(--text-main);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* Top Bar */
+    header {
+      background: rgba(15, 23, 42, 0.9);
+      backdrop-filter: blur(10px);
+      border-bottom: 1px solid var(--border);
+      padding: 14px 24px;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      position: sticky;
+      top: 0;
+      z-index: 100;
+    }
+
+    .title-area {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .logo-badge {
+      background: linear-gradient(135deg, var(--sena-green), #15803D);
+      color: #fff;
+      font-weight: 900;
+      padding: 8px 12px;
+      border-radius: 12px;
+      font-size: 1rem;
+      box-shadow: 0 0 18px var(--sena-green-glow);
+    }
+
+    .title-area h1 {
+      font-size: 1.25rem;
+      font-weight: 800;
+      letter-spacing: 0.3px;
+    }
+
+    .title-area p {
+      font-size: 0.8rem;
+      color: var(--text-muted);
+    }
+
+    /* Timer Widget */
+    .timer-widget {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      padding: 6px 12px;
+      border-radius: 14px;
+    }
+
+    .timer-display {
+      font-family: 'Consolas', 'Courier New', monospace;
+      font-size: 1.35rem;
+      font-weight: 800;
+      color: var(--accent-blue);
+      min-width: 72px;
+      text-align: center;
+    }
+
+    .timer-display.warning {
+      color: var(--accent-rose);
+      animation: pulse 1s infinite;
+    }
+
+    @keyframes pulse {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.45; }
+    }
+
+    .t-btn {
+      background: #334155;
+      color: #fff;
+      border: none;
+      border-radius: 8px;
+      padding: 6px 10px;
+      font-size: 0.78rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: background 0.15s, transform 0.1s;
+    }
+
+    .t-btn:hover { background: #475569; }
+    .t-btn:active { transform: scale(0.95); }
+    .t-btn.play { background: var(--sena-green); }
+    .t-btn.preset { background: #1E3A8A; color: #BAE6FD; }
+
+    /* Navigation Tabs */
+    nav {
+      display: flex;
+      gap: 8px;
+      padding: 14px 24px 0;
+      max-width: 1280px;
+      width: 100%;
+      margin: 0 auto;
+      overflow-x: auto;
+    }
+
+    .nav-tab {
+      background: var(--bg-card);
+      color: var(--text-muted);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 10px 16px;
+      font-size: 0.9rem;
+      font-weight: 700;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: all 0.2s;
+    }
+
+    .nav-tab:hover {
+      color: #fff;
+      border-color: var(--accent-blue);
+    }
+
+    .nav-tab.active {
+      background: linear-gradient(135deg, #0284C7, #1D4ED8);
+      color: #fff;
+      border-color: transparent;
+      box-shadow: 0 4px 15px rgba(2, 132, 199, 0.35);
+    }
+
+    /* Main Container */
+    main {
+      max-width: 1280px;
+      width: 100%;
+      margin: 0 auto;
+      padding: 20px 24px 40px;
+      flex: 1;
+    }
+
+    .panel {
+      display: none;
+      animation: fadeSlide 0.25s ease;
+    }
+
+    .panel.active {
+      display: block;
+    }
+
+    @keyframes fadeSlide {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* Section Header */
+    .section-header {
+      margin-bottom: 18px;
+    }
+
+    .section-header h2 {
+      font-size: 1.5rem;
+      font-weight: 800;
+      margin-bottom: 4px;
+    }
+
+    .section-header p {
+      color: var(--text-muted);
+      font-size: 0.95rem;
+    }
+
+    /* Grid Layouts */
+    .grid-2 {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+      gap: 18px;
+    }
+
+    .grid-4 {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+      gap: 16px;
+    }
+
+    .card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 20px;
+      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.25);
+    }
+
+    /* KPI Cards (Tab 1: Lead-in) */
+    .kpi-card {
+      position: relative;
+      overflow: hidden;
+    }
+
+    .kpi-label {
+      font-size: 0.82rem;
+      text-transform: uppercase;
+      letter-spacing: 0.8px;
+      color: var(--text-muted);
+      font-weight: 700;
+    }
+
+    .kpi-value {
+      font-size: 2.3rem;
+      font-weight: 900;
+      margin: 8px 0 4px;
+    }
+
+    .kpi-trend {
+      font-size: 0.88rem;
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 3px 8px;
+      border-radius: 6px;
+    }
+
+    .trend-down-bad { background: rgba(244, 63, 94, 0.15); color: #FDA4AF; }
+    .trend-spike { background: rgba(245, 158, 11, 0.15); color: #FCD34D; }
+    .trend-skew { background: rgba(168, 85, 247, 0.15); color: #D8B4FE; }
+    .trend-good { background: rgba(57, 169, 0, 0.18); color: #86EFAC; }
+
+    /* Bar visual inside sprint dashboard */
+    .mini-bars {
+      display: flex;
+      align-items: flex-end;
+      gap: 8px;
+      height: 95px;
+      margin-top: 14px;
+      padding-top: 10px;
+      border-top: 1px solid var(--border);
+    }
+
+    .bar-col {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 4px;
+      height: 100%;
+      justify-content: flex-end;
+    }
+
+    .bar-fill {
+      width: 100%;
+      border-radius: 6px 6px 0 0;
+      background: var(--accent-blue);
+      transition: height 0.4s ease;
+    }
+
+    .bar-fill.spike {
+      background: linear-gradient(180deg, #F59E0B, #D97706);
+      box-shadow: 0 0 12px rgba(245, 158, 11, 0.45);
+    }
+
+    .bar-day {
+      font-size: 0.72rem;
+      color: var(--text-muted);
+      font-weight: 700;
+    }
+
+    .prompt-box {
+      background: rgba(56, 189, 248, 0.08);
+      border-left: 4px solid var(--accent-blue);
+      border-radius: 12px;
+      padding: 16px;
+      margin-top: 18px;
+    }
+
+    .prompt-box h3 {
+      font-size: 1rem;
+      color: var(--accent-blue);
+      margin-bottom: 8px;
+    }
+
+    .prompt-box ul {
+      padding-left: 20px;
+      line-height: 1.7;
+      font-size: 0.98rem;
+    }
+
+    /* Tab 2: Live Class Poll (Human Bar Chart + Real-Time Builder) */
+    .poll-controls {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-bottom: 16px;
+    }
+
+    .poll-topic-btn {
+      background: var(--bg-card);
+      color: var(--text-main);
+      border: 1px solid var(--border);
+      padding: 8px 14px;
+      border-radius: 10px;
+      font-weight: 700;
+      font-size: 0.85rem;
+      cursor: pointer;
+    }
+
+    .poll-topic-btn.active {
+      background: var(--sena-green);
+      border-color: var(--sena-green);
+      color: #fff;
+    }
+
+    .poll-row {
+      margin-bottom: 16px;
+    }
+
+    .poll-row-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 6px;
+      font-weight: 700;
+    }
+
+    .vote-btns {
+      display: flex;
+      gap: 6px;
+      align-items: center;
+    }
+
+    .v-btn {
+      width: 30px;
+      height: 30px;
+      border-radius: 8px;
+      border: none;
+      font-weight: 900;
+      font-size: 1rem;
+      cursor: pointer;
+      color: #fff;
+    }
+
+    .v-plus { background: var(--sena-green); }
+    .v-minus { background: #475569; }
+
+    .progress-track {
+      width: 100%;
+      height: 24px;
+      background: #0F172A;
+      border-radius: 999px;
+      overflow: hidden;
+      border: 1px solid var(--border);
+    }
+
+    .progress-fill {
+      height: 100%;
+      border-radius: 999px;
+      transition: width 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+      display: flex;
+      align-items: center;
+      padding-left: 10px;
+      font-size: 0.78rem;
+      font-weight: 800;
+      color: #fff;
+    }
+
+    /* Tab 3: Vocabulary & Sentence Frames */
+    .vocab-card {
+      cursor: pointer;
+      transition: transform 0.15s, border-color 0.2s;
+    }
+
+    .vocab-card:hover {
+      transform: translateY(-3px);
+      border-color: var(--accent-blue);
+    }
+
+    .vocab-term {
+      font-size: 1.2rem;
+      font-weight: 800;
+      color: var(--accent-blue);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .vocab-es {
+      font-size: 0.85rem;
+      color: var(--accent-amber);
+      font-weight: 700;
+      margin: 4px 0 8px;
+    }
+
+    .vocab-ex {
+      font-size: 0.9rem;
+      color: #CBD5E1;
+      line-height: 1.45;
+      background: #0F172A;
+      padding: 8px 10px;
+      border-radius: 8px;
+    }
+
+    .connectors-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 12px;
+      margin-top: 18px;
+    }
+
+    .connector-item {
+      background: #0F172A;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px 14px;
+    }
+
+    .connector-item span {
+      display: block;
+      font-size: 0.75rem;
+      text-transform: uppercase;
+      color: var(--sena-green);
+      font-weight: 800;
+      margin-bottom: 4px;
+    }
+
+    /* Tab 4: Debugging Game */
+    .bug-item {
+      background: #0F172A;
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 16px;
+      margin-bottom: 14px;
+    }
+
+    .bug-code {
+      font-family: 'Consolas', monospace;
+      font-size: 1.05rem;
+      color: #FDA4AF;
+      margin-bottom: 10px;
+    }
+
+    .bug-fix {
+      font-family: 'Consolas', monospace;
+      font-size: 1.05rem;
+      color: #86EFAC;
+      background: rgba(57, 169, 0, 0.12);
+      padding: 10px 12px;
+      border-radius: 8px;
+      border-left: 3px solid var(--sena-green);
+      display: none;
+      margin-top: 8px;
+    }
+
+    .bug-fix.revealed {
+      display: block;
+      animation: fadeSlide 0.2s ease;
+    }
+
+    /* Tab 5: Squad Missions */
+    .squad-card {
+      border-top: 4px solid var(--accent-purple);
+    }
+
+    .squad-card h3 {
+      color: #E9D5FF;
+      margin-bottom: 8px;
+      font-size: 1.15rem;
+    }
+
+    .squad-card ul {
+      padding-left: 18px;
+      color: #CBD5E1;
+      line-height: 1.65;
+      font-size: 0.92rem;
+    }
+  </style>
+</head>
+<body>
+
+  <header>
+    <div class="title-area">
+      <div class="logo-badge">ADSO</div>
+      <div>
+        <h1>💻📊 Class Data Dashboard</h1>
+        <p>English Conversation Workshop • CDM Piso 3 • Instructor Cesar Peña</p>
+      </div>
+    </div>
+
+    <div class="timer-widget">
+      <span id="timer-display" class="timer-display">15:00</span>
+      <button id="timer-toggle" class="t-btn play" onclick="toggleTimer()">▶ Start</button>
+      <button class="t-btn" onclick="resetTimer()">↺</button>
+      <button class="t-btn preset" onclick="setPreset(10)">10m</button>
+      <button class="t-btn preset" onclick="setPreset(15)">15m</button>
+      <button class="t-btn preset" onclick="setPreset(4)">4m Pitch</button>
+    </div>
+  </header>
+
+  <nav>
+    <button class="nav-tab active" onclick="switchTab('tab-poll', this)">1. Live Class Poll 📊</button>
+    <button class="nav-tab" onclick="switchTab('tab-sprint', this)">2. Sprint Dashboard 🚀</button>
+    <button class="nav-tab" onclick="switchTab('tab-vocab', this)">3. Tech Lexicon 🧠</button>
+    <button class="nav-tab" onclick="switchTab('tab-debug', this)">4. Sentence Debugging 🐛</button>
+    <button class="nav-tab" onclick="switchTab('tab-squads', this)">5. Squad Missions 🎯</button>
+  </nav>
+
+  <main>
+    <!-- TAB 1: LIVE CLASS POLL -->
+    <section id="tab-poll" class="panel active">
+      <div class="section-header">
+        <h2>📊 Live Class Dataset (Warm-up & Real-Time Chart)</h2>
+        <p>Count hands in the classroom and click <strong>+</strong> to build a live bar chart in English!</p>
+      </div>
+
+      <div class="poll-controls">
+        <button class="poll-topic-btn active" onclick="loadPoll(0, this)">💻 Favorite Stack</button>
+        <button class="poll-topic-btn" onclick="loadPoll(1, this)">☕ Coding Fuel</button>
+        <button class="poll-topic-btn" onclick="loadPoll(2, this)">😴 Weekday Sleep</button>
+        <button class="poll-topic-btn" onclick="loadPoll(3, this)">🐧 Favorite OS</button>
+      </div>
+
+      <div class="card">
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:16px;">
+          <h3 id="poll-question" style="font-size:1.25rem; color:var(--accent-blue);">What is your favorite development area?</h3>
+          <span id="total-votes" style="background:#0F172A; padding:6px 12px; border-radius:10px; font-weight:800; font-size:0.85rem;">Total: 0</span>
+        </div>
+
+        <div id="poll-bars-container"></div>
+
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-top:16px; pt:12px; border-top:1px solid var(--border); padding-top:12px;">
+          <p id="poll-insight" style="color:#86EFAC; font-weight:700; font-size:0.95rem;">
+            💡 Insight: Add votes to generate the live class insight!
+          </p>
+          <button class="t-btn" onclick="resetCurrentPoll()">Reset Votes</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 2: MONDAY MORNING SPRINT DASHBOARD -->
+    <section id="tab-sprint" class="panel">
+      <div class="section-header">
+        <h2>🚀 Lead-in: "The Monday Morning Sprint Dashboard"</h2>
+        <p>Discuss these software metrics in pairs for 5 minutes. Speak 100% in English!</p>
+      </div>
+
+      <div class="grid-4">
+        <div class="card kpi-card">
+          <div class="kpi-label">🐛 Bugs Fixed</div>
+          <div class="kpi-value">12</div>
+          <span class="kpi-trend trend-down-bad">↓ 40% drop (Last week: 20)</span>
+        </div>
+
+        <div class="card kpi-card">
+          <div class="kpi-label">☕ Coffee Consumed</div>
+          <div class="kpi-value">45 cups</div>
+          <span class="kpi-trend trend-spike">↑ Sudden spike on Thursday!</span>
+          <div class="mini-bars">
+            <div class="bar-col"><div class="bar-fill" style="height:35%"></div><span class="bar-day">Mon</span></div>
+            <div class="bar-col"><div class="bar-fill" style="height:40%"></div><span class="bar-day">Tue</span></div>
+            <div class="bar-col"><div class="bar-fill" style="height:45%"></div><span class="bar-day">Wed</span></div>
+            <div class="bar-col"><div class="bar-fill spike" style="height:95%"></div><span class="bar-day">Thu</span></div>
+            <div class="bar-col"><div class="bar-fill" style="height:50%"></div><span class="bar-day">Fri</span></div>
+          </div>
+        </div>
+
+        <div class="card kpi-card">
+          <div class="kpi-label">🔀 Commits Pushed</div>
+          <div class="kpi-value">60 / 40%</div>
+          <span class="kpi-trend trend-skew">⚠️ 60% pushed by only 2 devs</span>
+        </div>
+
+        <div class="card kpi-card">
+          <div class="kpi-label">🟢 Server Uptime</div>
+          <div class="kpi-value">99.5%</div>
+          <span class="kpi-trend trend-good">→ Stable performance</span>
+        </div>
+      </div>
+
+      <div class="prompt-box">
+        <h3>🗣️ Pair Discussion Questions (5 Minutes):</h3>
+        <ul>
+          <li><strong>1.</strong> What is going well in this sprint according to the dashboard?</li>
+          <li><strong>2.</strong> What is a potential problem or "red flag" in the team?</li>
+          <li><strong>3.</strong> Why do you think there was a huge <strong>spike</strong> in coffee consumption on Thursday?</li>
+        </ul>
+      </div>
+    </section>
+
+    <!-- TAB 3: TECH LEXICON & CONNECTORS -->
+    <section id="tab-vocab" class="panel">
+      <div class="section-header">
+        <h2>🧠 Tech Lexicon & Data Connectors</h2>
+        <p>Click any card to hear the pronunciation in English.</p>
+      </div>
+
+      <div id="vocab-grid" class="grid-4"></div>
+
+      <div class="card" style="margin-top:20px;">
+        <h3 style="color:var(--accent-blue); margin-bottom:10px;">🔗 Essential Sentence Frames for Your Pitch</h3>
+        <div class="connectors-grid">
+          <div class="connector-item">
+            <span>1. Introducing Data</span>
+            "<strong>According to our dataset</strong>, 75% of apprentices..."<br>
+            "<strong>As you can see in this bar chart</strong>..."
+          </div>
+          <div class="connector-item">
+            <span>2. Describing Trends</span>
+            "There is a <strong>sudden spike in</strong>..."<br>
+            "The data shows a <strong>sharp drop in</strong>..."
+          </div>
+          <div class="connector-item">
+            <span>3. Highlighting Outliers</span>
+            "One interesting <strong>outlier</strong> is that..."<br>
+            "<strong>Most apprentices</strong> prefer..., while only 10%..."
+          </div>
+          <div class="connector-item">
+            <span>4. Giving Recommendations</span>
+            "<strong>The main insight is that</strong>..."<br>
+            "<strong>Based on this data, we recommend</strong>..."
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 4: SENTENCE DEBUGGING -->
+    <section id="tab-debug" class="panel">
+      <div class="section-header">
+        <h2>🐛 Exercise 1: Data Sentence Debugging</h2>
+        <p>Find and fix the grammar or vocabulary bug in each sentence. Click to reveal the patch!</p>
+      </div>
+
+      <div id="debug-list"></div>
+    </section>
+
+    <!-- TAB 5: SQUAD MISSIONS -->
+    <section id="tab-squads" class="panel">
+      <div class="section-header">
+        <h2>🎯 Squad Missions: Data Collectors & Pitch</h2>
+        <p>Interview at least <strong>8 classmates</strong> in English, build your dashboard, and pitch it in 4 minutes!</p>
+      </div>
+
+      <div class="grid-2">
+        <div class="card squad-card">
+          <h3>💻 Squad 1: Coding Habits</h3>
+          <ul>
+            <li>Favorite code editor / IDE (VS Code, IntelliJ, Vim...)</li>
+            <li>Hours of coding practice per day</li>
+            <li>How often do you use AI tools to debug code?</li>
+          </ul>
+        </div>
+
+        <div class="card squad-card">
+          <h3>🎮 Squad 2: Tech & Gaming</h3>
+          <ul>
+            <li>Screen time hours per day (phone + laptop)</li>
+            <li>Favorite video game genre or console/PC</li>
+            <li>Music while coding (Lo-fi, Rock, Reggaeton, Silence)</li>
+          </ul>
+        </div>
+
+        <div class="card squad-card">
+          <h3>🚌 Squad 3: SENA & Commute</h3>
+          <ul>
+            <li>Commute time to CDM (in minutes)</li>
+            <li>Main transport (TransMilenio, Bike, Moto, Walk)</li>
+            <li>Favorite lunch or snack near the training center</li>
+          </ul>
+        </div>
+
+        <div class="card squad-card">
+          <h3>🚀 Squad 4: Future Dev Goals</h3>
+          <ul>
+            <li>Dream tech role (Backend, Frontend, DevOps, Data, QA)</li>
+            <li>Work preference (100% Remote, Hybrid, On-site)</li>
+            <li>Country where you would like to work remotely</li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="prompt-box">
+        <h3>🎤 Final Pitch Roles (4 Minutes per Squad):</h3>
+        <ul>
+          <li><strong>Data Presenter:</strong> Introduces the dashboard title and explains Chart #1.</li>
+          <li><strong>Trend Analyst:</strong> Explains Chart #2 and highlights the funniest <em>outlier</em>.</li>
+          <li><strong>Tech Lead:</strong> Presents the main <em>insight</em> and final recommendation.</li>
+        </ul>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    // --- TAB SWITCHING ---
+    function switchTab(panelId, btn) {
+      document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
+      document.querySelectorAll('.nav-tab').forEach(b => b.classList.remove('active'));
+      document.getElementById(panelId).classList.add('active');
+      btn.classList.add('active');
+    }
+
+    // --- TIMER LOGIC ---
+    let timeLeft = 900; // 15 mins default
+    let timerId = null;
+
+    function renderTimer() {
+      const m = String(Math.floor(timeLeft / 60)).padStart(2, '0');
+      const s = String(timeLeft % 60).padStart(2, '0');
+      const el = document.getElementById('timer-display');
+      el.textContent = `${m}:${s}`;
+      el.classList.toggle('warning', timeLeft > 0 && timeLeft <= 30);
+    }
+
+    function toggleTimer() {
+      const btn = document.getElementById('timer-toggle');
+      if (timerId) {
+        clearInterval(timerId);
+        timerId = null;
+        btn.textContent = '▶ Start';
+      } else {
+        if (timeLeft <= 0) timeLeft = 900;
+        btn.textContent = '⏸ Pause';
+        timerId = setInterval(() => {
+          timeLeft--;
+          renderTimer();
+          if (timeLeft <= 0) {
+            clearInterval(timerId);
+            timerId = null;
+            btn.textContent = '▶ Start';
+            beepFinish();
+          }
+        }, 1000);
+      }
+    }
+
+    function resetTimer() {
+      clearInterval(timerId);
+      timerId = null;
+      document.getElementById('timer-toggle').textContent = '▶ Start';
+      timeLeft = 900;
+      renderTimer();
+    }
+
+    function setPreset(mins) {
+      clearInterval(timerId);
+      timerId = null;
+      document.getElementById('timer-toggle').textContent = '▶ Start';
+      timeLeft = mins * 60;
+      renderTimer();
+    }
+
+    function beepFinish() {
+      try {
+        const ctx = new (window.AudioContext || window.webkitAudioContext)();
+        [523.25, 659.25, 783.99, 1046.5].forEach((f, i) => {
+          const osc = ctx.createOscillator();
+          const g = ctx.createGain();
+          osc.frequency.setValueAtTime(f, ctx.currentTime + i * 0.12);
+          g.gain.setValueAtTime(0.15, ctx.currentTime + i * 0.12);
+          g.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + i * 0.12 + 0.3);
+          osc.connect(g); g.connect(ctx.destination);
+          osc.start(ctx.currentTime + i * 0.12);
+          osc.stop(ctx.currentTime + i * 0.12 + 0.32);
+        });
+      } catch (e) {}
+    }
+
+    // --- LIVE POLL LOGIC ---
+    const polls = [
+      {
+        question: "What is your favorite development area?",
+        options: [
+          { label: "Frontend (UI/UX)", votes: 0, color: "#38BDF8" },
+          { label: "Backend (APIs & DB)", votes: 0, color: "#39A900" },
+          { label: "Full-Stack", votes: 0, color: "#A855F7" },
+          { label: "Data Science / AI", votes: 0, color: "#F59E0B" }
+        ]
+      },
+      {
+        question: "What is your main coding fuel?",
+        options: [
+          { label: "Coffee (Tinto)", votes: 0, color: "#D97706" },
+          { label: "Energy Drinks", votes: 0, color: "#F43F5E" },
+          { label: "Water / Tea", votes: 0, color: "#38BDF8" },
+          { label: "Pure Willpower (Nothing)", votes: 0, color: "#64748B" }
+        ]
+      },
+      {
+        question: "How many hours do you sleep on weekdays?",
+        options: [
+          { label: "Less than 5 hours (Zombie mode)", votes: 0, color: "#F43F5E" },
+          { label: "5 to 6 hours", votes: 0, color: "#F59E0B" },
+          { label: "7 to 8 hours (Healthy dev)", votes: 0, color: "#39A900" },
+          { label: "More than 8 hours (Outlier!)", votes: 0, color: "#A855F7" }
+        ]
+      },
+      {
+        question: "What is your favorite Operating System?",
+        options: [
+          { label: "Windows", votes: 0, color: "#38BDF8" },
+          { label: "Linux (Ubuntu / Arch / Fedora)", votes: 0, color: "#F59E0B" },
+          { label: "macOS", votes: 0, color: "#94A3B8" }
+        ]
+      }
+    ];
+
+    let currentPollIdx = 0;
+
+    function loadPoll(idx, btn) {
+      currentPollIdx = idx;
+      if (btn) {
+        document.querySelectorAll('.poll-topic-btn').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+      }
+      renderPoll();
+    }
+
+    function changeVote(optIdx, delta) {
+      const opt = polls[currentPollIdx].options[optIdx];
+      opt.votes = Math.max(0, opt.votes + delta);
+      renderPoll();
+    }
+
+    function resetCurrentPoll() {
+      polls[currentPollIdx].options.forEach(o => o.votes = 0);
+      renderPoll();
+    }
+
+    function renderPoll() {
+      const poll = polls[currentPollIdx];
+      document.getElementById('poll-question').textContent = poll.question;
+      const total = poll.options.reduce((sum, o) => sum + o.votes, 0);
+      document.getElementById('total-votes').textContent = `Total: ${total} apprentices`;
+
+      const container = document.getElementById('poll-bars-container');
+      container.innerHTML = '';
+
+      let maxOpt = null;
+      poll.options.forEach((opt, i) => {
+        if (!maxOpt || opt.votes > maxOpt.votes) maxOpt = opt;
+        const pct = total > 0 ? Math.round((opt.votes / total) * 100) : 0;
+
+        const row = document.createElement('div');
+        row.className = 'poll-row';
+        row.innerHTML = `
+          <div class="poll-row-header">
+            <span>${opt.label}</span>
+            <div class="vote-btns">
+              <span style="margin-right:8px; color:var(--text-muted);">${opt.votes} (${pct}%)</span>
+              <button class="v-btn v-minus" onclick="changeVote(${i}, -1)">-</button>
+              <button class="v-btn v-plus" onclick="changeVote(${i}, 1)">+</button>
+            </div>
+          </div>
+          <div class="progress-track">
+            <div class="progress-fill" style="width:${pct}%; background:${opt.color};">
+              ${pct > 8 ? pct + '%' : ''}
+            </div>
+          </div>
+        `;
+        container.appendChild(row);
+      });
+
+      const insightEl = document.getElementById('poll-insight');
+      if (total === 0) {
+        insightEl.textContent = "💡 Insight: Add votes to generate the live class insight!";
+      } else {
+        const topPct = Math.round((maxOpt.votes / total) * 100);
+        insightEl.textContent = `💡 Live Insight: "${maxOpt.label}" leads the dataset with ${topPct}% of the class!`;
+      }
+    }
+
+    // --- VOCABULARY DECK ---
+    const vocabList = [
+      { term: "Dashboard", es: "Tablero de control", ex: "Our dashboard displays real-time server metrics." },
+      { term: "Metric / KPI", es: "Indicador clave", ex: "Bug resolution time is our main KPI this sprint." },
+      { term: "Trend", es: "Tendencia", ex: "We see an upward trend in mobile app downloads." },
+      { term: "Spike", es: "Pico repentino", ex: "There was a sudden spike in API errors at 2:00 PM." },
+      { term: "Drop / Decline", es: "Caída / Disminución", ex: "The data shows a 20% drop in page load time." },
+      { term: "Pie chart", es: "Gráfico de torta", ex: "This pie chart shows favorite programming languages." },
+      { term: "Bar chart", es: "Gráfico de barras", ex: "Use a bar chart to compare daily active users." },
+      { term: "Insight", es: "Hallazgo clave", ex: "The biggest insight is that 80% prefer backend." },
+      { term: "Outlier", es: "Valor atípico", ex: "One student sleeps 10 hours; that's an outlier!" },
+      { term: "Dataset", es: "Conjunto de datos", ex: "We collected a dataset from 25 apprentices." }
+    ];
+
+    function speakText(text) {
+      if (!('speechSynthesis' in window)) return;
+      window.speechSynthesis.cancel();
+      const u = new SpeechSynthesisUtterance(text);
+      u.lang = 'en-US';
+      u.rate = 0.95;
+      window.speechSynthesis.speak(u);
+    }
+
+    function renderVocab() {
+      const grid = document.getElementById('vocab-grid');
+      vocabList.forEach(v => {
+        const card = document.createElement('div');
+        card.className = 'card vocab-card';
+        card.onclick = () => speakText(`${v.term}. ${v.ex}`);
+        card.innerHTML = `
+          <div class="vocab-term">${v.term} <span>🔊</span></div>
+          <div class="vocab-es">${v.es}</div>
+          <div class="vocab-ex">"${v.ex}"</div>
+        `;
+        grid.appendChild(card);
+      });
+    }
+
+    // --- DEBUGGING SENTENCES ---
+    const debugSentences = [
+      {
+        bug: "1. According the data, 80% of students prefers dark mode.",
+        fix: "✅ According to the data, 80% of students prefer dark mode."
+      },
+      {
+        bug: "2. There is a big drop of bugs this week.",
+        fix: "✅ There is a big drop in bugs this week."
+      },
+      {
+        bug: "3. The pie chart show that Python is the more popular language.",
+        fix: "✅ The pie chart shows that Python is the most popular language."
+      },
+      {
+        bug: "4. One developer is an outside because he uses Vim.",
+        fix: "✅ One developer is an outlier because he uses Vim."
+      },
+      {
+        bug: "5. We have a sharp spike on server traffic yesterday.",
+        fix: "✅ We had a sharp spike in server traffic yesterday."
+      }
+    ];
+
+    function renderDebug() {
+      const list = document.getElementById('debug-list');
+      debugSentences.forEach((item, idx) => {
+        const div = document.createElement('div');
+        div.className = 'bug-item';
+        div.innerHTML = `
+          <div style="display:flex; justify-content:space-between; align-items:center; gap:10px; flex-wrap:wrap;">
+            <div class="bug-code">${item.bug}</div>
+            <button class="t-btn play" onclick="document.getElementById('fix-${idx}').classList.toggle('revealed')">🔧 Show Patch</button>
+          </div>
+          <div id="fix-${idx}" class="bug-fix">${item.fix}</div>
+        `;
+        list.appendChild(div);
+      });
+    }
+
+    // Init
+    renderTimer();
+    renderPoll();
+    renderVocab();
+    renderDebug();
+  </script>
+</body>
+</html>
